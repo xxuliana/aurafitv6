@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A fitness apparel product sold in the store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "variations": { "type": "array", "items": { "type": "string" } },
+        "sizes": { "type": "array", "items": { "type": "string" } },
+        "videoUrl": { "type": "string" }
+      },
+      "required": ["id", "name", "price", "category", "images", "description"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "A promotional banner shown in the hero section",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "image": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "link": { "type": "string" },
+        "isFixed": { "type": "boolean" }
+      },
+      "required": ["id", "image"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global application settings like categories",
+      "type": "object",
+      "properties": {
+        "categories": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "Store all product items"
+    },
+    "banners": {
+      "schema": "Banner",
+      "description": "Store all promotional banners"
+    },
+    "settings": {
+      "schema": "Settings",
+      "description": "Application wide settings"
+    }
+  }
+}

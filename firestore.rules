@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // SCHEMA VALIDATIONS
+    
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'category', 'images', 'description'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.price is number && data.price >= 0
+        && data.category is string && data.category.size() <= 100
+        && data.images is list && data.images.size() > 0 && data.images.size() <= 10
+        && data.description is string && data.description.size() <= 5000
+        && (!data.keys().hasAny(['variations']) || (data.variations is list && data.variations.size() <= 10))
+        && (!data.keys().hasAny(['sizes']) || (data.sizes is list && data.sizes.size() <= 20))
+        && (!data.keys().hasAny(['videoUrl']) || (data.videoUrl is string && data.videoUrl.size() <= 1000));
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll(['id', 'image'])
+        && data.id is string && data.id.size() <= 128
+        && data.image is string && data.image.size() <= 2000
+        && (!data.keys().hasAny(['title']) || (data.title is string && data.title.size() <= 200))
+        && (!data.keys().hasAny(['subtitle']) || (data.subtitle is string && data.subtitle.size() <= 200))
+        && (!data.keys().hasAny(['link']) || (data.link is string && data.link.size() <= 2000))
+        && (!data.keys().hasAny(['isFixed']) || data.isFixed is bool);
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['categories'])
+        && data.categories is list && data.categories.size() <= 50;
+    }
+
+    // Collection match blocks
+    
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isValidId(productId) && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isValidProduct(incoming());
+      allow delete: if true; // NOTE: Should be restricted to Admin in production
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow create: if isValidId(bannerId) && isValidBanner(incoming());
+      allow update: if isValidId(bannerId) && isValidBanner(incoming());
+      allow delete: if true; // NOTE: Should be restricted to Admin in production
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if (settingId == 'categories' && isValidSettings(incoming()));
+    }
+  }
+}
